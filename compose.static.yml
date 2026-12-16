@@ -1,0 +1,40 @@
+name: trip-static
+services:
+  sonar:
+    image: sonarqube:community@sha256:823d10b1fb7b1524c9abd339f13caefbe52a5d1e26f5b3d436099b0aa7e941dc
+    ports:
+      - "127.0.0.1:19005:9000"
+  scanner:
+    image: sonarsource/sonar-scanner-cli@sha256:8bb84373f00346f9a579adb7ccb2999f8cd050ab7167fa9ae08a16069de03c84
+    working_dir: /srv
+    environment:
+      SONAR_HOST_URL: http://sonar:9000
+      SONAR_TOKEN:
+    volumes:
+      - ./app:/srv/app:ro
+      - ./alembic:/srv/alembic:ro
+      - ./scripts:/srv/scripts:ro
+      - ./tests:/srv/tests:ro
+      - ./reports/tests/coverage.xml:/srv/coverage.xml:ro
+    command:
+      - -Dsonar.projectKey=trip-planner
+      - -Dsonar.projectName=Trip Planner
+      - -Dsonar.sources=app,alembic,scripts
+      - -Dsonar.tests=tests
+      - -Dsonar.python.version=3.12
+      - -Dsonar.python.coverage.reportPaths=coverage.xml
+      - -Dsonar.working.directory=/tmp/scan
+      - -Dsonar.sourceEncoding=UTF-8
+  bandit:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        RUN pip install --no-cache-dir bandit==1.9.4
+        WORKDIR /srv
+        ENTRYPOINT ["bandit"]
+    volumes:
+      - ./app:/srv/app:ro
+      - ./alembic:/srv/alembic:ro
+      - ./scripts:/srv/scripts:ro
+      - ./tests:/srv/tests:ro

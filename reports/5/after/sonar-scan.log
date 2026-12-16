@@ -1,0 +1,12 @@
+10:33:07.824 WARN  Property 'sonar.working.directory' with value '/tmp/.scannerwork' is overridden with value '/tmp/scan'
+10:33:07.839 INFO  SonarScanner CLI 8.5.0.16571
+10:33:08.351 INFO  Communicating with SonarQube Community Build 26.12.0.136340
+10:33:11.563 WARN  SCM provider autodetection failed. Please use "sonar.scm.provider" to define SCM of your project, or disable the SCM Sensor in the project settings.
+10:33:12.315 INFO  Quality profile for py: Sonar way core
+10:33:13.560 INFO  48/48 source files have been analyzed
+10:33:14.257 INFO  48/48 source files have been analyzed
+10:33:14.323 INFO  Parsing report '/srv/coverage.xml'
+10:33:14.706 WARN  Retrieving only language associated files, make sure to run the analysis inside a git repository to make use of inclusions specified via "sonar.text.inclusions"
+10:33:14.754 INFO  48/48 source files have been analyzed for the text and secrets analysis
+10:33:15.134 INFO  ANALYSIS SUCCESSFUL, you can find the results at: http://sonar:9000/dashboard?id=trip-planner
+10:33:15.222 INFO  EXECUTION SUCCESS
