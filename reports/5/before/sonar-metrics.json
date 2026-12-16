@@ -1,0 +1,26 @@
+{
+  "trip-planner": {
+    "coverage": "75.9",
+    "bugs": "0",
+    "code_smells": "0",
+    "duplicated_lines_density": "0.0",
+    "lines_to_cover": "1185",
+    "uncovered_lines": "285",
+    "ncloc": "1330",
+    "vulnerabilities": "0",
+    "line_coverage": "75.9",
+    "security_hotspots": "0"
+  },
+  "trip-planner:app": {
+    "coverage": "98.9",
+    "bugs": "0",
+    "code_smells": "0",
+    "duplicated_lines_density": "0.0",
+    "lines_to_cover": "910",
+    "uncovered_lines": "10",
+    "ncloc": "972",
+    "vulnerabilities": "0",
+    "line_coverage": "98.9",
+    "security_hotspots": "0"
+  }
+}

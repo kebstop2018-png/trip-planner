@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+WORKDIR /srv
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 COVERAGE_FILE=/tmp/.coverage
+COPY requirements.txt requirements-dev.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-dev.txt && useradd -M app
+COPY app app
+COPY alembic alembic
+COPY alembic.ini ./
+COPY tests tests
+USER app
+COPY scripts/check.py scripts/check.py

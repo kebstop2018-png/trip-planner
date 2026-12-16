@@ -1,0 +1,18 @@
+FROM python:3.12-slim AS runtime
+WORKDIR /srv
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN --mount=type=bind,source=requirements.txt,target=/srv/requirements.txt pip install --no-cache-dir -r requirements.txt && useradd -M app
+COPY alembic alembic
+COPY alembic.ini ./
+COPY scripts/check.py scripts/check.py
+COPY build/obfuscated/ ./
+USER app
+CMD ["sh","-ec","alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --no-access-log --no-proxy-headers"]
+
+FROM runtime AS checks
+USER root
+RUN --mount=type=bind,source=requirements.txt,target=/srv/requirements.txt --mount=type=bind,source=requirements-dev.txt,target=/srv/requirements-dev.txt pip install --no-cache-dir -r requirements.txt -r requirements-dev.txt
+COPY tests tests
+ENV COVERAGE_FILE=/tmp/.coverage
+USER app
+CMD ["sh","-ec","alembic upgrade head && exec python -m pytest -c tests/pytest.ini tests"]

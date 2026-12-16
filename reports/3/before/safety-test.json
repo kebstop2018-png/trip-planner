@@ -1,0 +1,587 @@
+{
+  "meta": {
+    "scan_type": "scan",
+    "stage": "development",
+    "scan_locations": [
+      "/source"
+    ],
+    "authenticated": true,
+    "authentication_method": "token",
+    "timestamp": "2026-12-16T07:39:46.185621",
+    "telemetry": {
+      "os_type": "Linux",
+      "os_release": "6.6.114.1-microsoft-standard-WSL2",
+      "os_description": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+      "python_version": "3.12.16",
+      "safety_command": "scan",
+      "safety_options": {
+        "detailed_output": {
+          "--detailed-output": 1
+        },
+        "save_as": {
+          "--save-as": 1
+        }
+      },
+      "safety_version": "3.8.1",
+      "safety_source": "cli"
+    },
+    "schema_version": "3.0"
+  },
+  "scan_results": {
+    "files": [],
+    "projects": [
+      {
+        "id": "trip-planner",
+        "upload_request_id": null,
+        "location": "/source",
+        "policy": {
+          "id": "[redacted]",
+          "path": null,
+          "source": "cloud"
+        },
+        "git": null,
+        "files": [
+          {
+            "location": "/source/requirements.txt",
+            "type": "requirements.txt",
+            "categories": [
+              "python"
+            ],
+            "results": {
+              "dependencies": [
+                {
+                  "name": "alembic",
+                  "specifications": [
+                    {
+                      "raw": "alembic==1.20.1",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "annotated-doc",
+                  "specifications": [
+                    {
+                      "raw": "annotated-doc==0.0.7",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "annotated-types",
+                  "specifications": [
+                    {
+                      "raw": "annotated-types==0.8.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "anyio",
+                  "specifications": [
+                    {
+                      "raw": "anyio==4.16.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "argon2-cffi",
+                  "specifications": [
+                    {
+                      "raw": "argon2-cffi==25.1.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "argon2-cffi-bindings",
+                  "specifications": [
+                    {
+                      "raw": "argon2-cffi-bindings==26.2.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "cffi",
+                  "specifications": [
+                    {
+                      "raw": "cffi==2.1.1",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "click",
+                  "specifications": [
+                    {
+                      "raw": "click==8.5.1",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "coverage",
+                  "specifications": [
+                    {
+                      "raw": "coverage==7.18.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "deprecated",
+                  "specifications": [
+                    {
+                      "raw": "Deprecated==3.0.1",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "dnspython",
+                  "specifications": [
+                    {
+                      "raw": "dnspython==2.9.2",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "email-validator",
+                  "specifications": [
+                    {
+                      "raw": "email-validator==2.4.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "fastapi",
+                  "specifications": [
+                    {
+                      "raw": "fastapi==0.168.1",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "h11",
+                  "specifications": [
+                    {
+                      "raw": "h11==0.16.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "httpcore2",
+                  "specifications": [
+                    {
+                      "raw": "httpcore2==2.18.1",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "httpx2",
+                  "specifications": [
+                    {
+                      "raw": "httpx2==2.18.1",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "idna",
+                  "specifications": [
+                    {
+                      "raw": "idna==3.22",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "iniconfig",
+                  "specifications": [
+                    {
+                      "raw": "iniconfig==2.3.1",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "limits",
+                  "specifications": [
+                    {
+                      "raw": "limits==5.8.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "mako",
+                  "specifications": [
+                    {
+                      "raw": "Mako==1.4.3",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "markupsafe",
+                  "specifications": [
+                    {
+                      "raw": "MarkupSafe==3.0.4",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "opentelemetry-api",
+                  "specifications": [
+                    {
+                      "raw": "opentelemetry-api==1.46.1",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "packaging",
+                  "specifications": [
+                    {
+                      "raw": "packaging==26.4",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "pluggy",
+                  "specifications": [
+                    {
+                      "raw": "pluggy==1.7.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "psycopg",
+                  "specifications": [
+                    {
+                      "raw": "psycopg==3.3.10",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "psycopg-binary",
+                  "specifications": [
+                    {
+                      "raw": "psycopg-binary==3.3.10",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "pwdlib",
+                  "specifications": [
+                    {
+                      "raw": "pwdlib==0.4.2",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "pycparser",
+                  "specifications": [
+                    {
+                      "raw": "pycparser==3.12",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "pydantic",
+                  "specifications": [
+                    {
+                      "raw": "pydantic==2.14.4",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "pydantic-settings",
+                  "specifications": [
+                    {
+                      "raw": "pydantic-settings==2.16.4",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "pydantic-core",
+                  "specifications": [
+                    {
+                      "raw": "pydantic_core==2.50.5",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "pygments",
+                  "specifications": [
+                    {
+                      "raw": "Pygments==2.21.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "pyjwt",
+                  "specifications": [
+                    {
+                      "raw": "PyJWT==2.15.1",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "pytest",
+                  "specifications": [
+                    {
+                      "raw": "pytest==9.2.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "pytest-cov",
+                  "specifications": [
+                    {
+                      "raw": "pytest-cov==7.1.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "python-dotenv",
+                  "specifications": [
+                    {
+                      "raw": "python-dotenv==1.2.4",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "slowapi",
+                  "specifications": [
+                    {
+                      "raw": "slowapi==0.1.10",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "sqlalchemy",
+                  "specifications": [
+                    {
+                      "raw": "SQLAlchemy==2.1.10",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "starlette",
+                  "specifications": [
+                    {
+                      "raw": "starlette==1.10.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "truststore",
+                  "specifications": [
+                    {
+                      "raw": "truststore==0.10.5",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "typing-inspection",
+                  "specifications": [
+                    {
+                      "raw": "typing-inspection==0.4.5",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "typing-extensions",
+                  "specifications": [
+                    {
+                      "raw": "typing_extensions==4.16.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "uvicorn",
+                  "specifications": [
+                    {
+                      "raw": "uvicorn==0.57.0",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "wrapt",
+                  "specifications": [
+                    {
+                      "raw": "wrapt==2.5.2",
+                      "vulnerabilities": {
+                        "known_vulnerabilities": [],
+                        "remediation": null
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

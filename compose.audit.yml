@@ -1,0 +1,40 @@
+name: trip-audit
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: planner
+      POSTGRES_DB: trips
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "planner", "-d", "trips"]
+      interval: 2s
+      timeout: 4s
+      retries: 30
+  pip-audit:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        RUN pip install --no-cache-dir pip-audit==2.10.1
+        WORKDIR /project
+        ENTRYPOINT ["pip-audit"]
+    volumes:
+      - ./requirements.txt:/project/requirements.txt:ro
+      - ./requirements-dev.txt:/project/requirements-dev.txt:ro
+  safety:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        RUN pip install --no-cache-dir safety==3.8.1
+        WORKDIR /project
+        ENTRYPOINT ["safety"]
+    volumes:
+      - ./requirements.txt:/project/requirements.txt:ro
+      - ./requirements-dev.txt:/project/requirements-dev.txt:ro
+      - safety-home:/root
+volumes:
+  safety-home:

@@ -1,0 +1,9 @@
+*
+!app/
+!alembic/
+!alembic.ini
+!requirements.txt
+!requirements-dev.txt
+!tests/
+**/__pycache__
+!scripts/check.py

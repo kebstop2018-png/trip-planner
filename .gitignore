@@ -3,3 +3,8 @@
 __pycache__/
 .venv/
 *.pyc
+
+/samples/
+/report/
+/.safety-project.ini
+/build/
