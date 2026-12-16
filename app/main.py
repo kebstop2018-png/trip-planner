@@ -1,28 +1,18 @@
 from fastapi import FastAPI
 from sqlalchemy import text
 
-from app.db.session import engine
-
-from app.api.routers import auth, users
-from app.api.routers import items
-from app.api.routers import dates
-from app.api.routers import invites
-from app.api.routers import trips, members
+from app.api.routers import auth, dates, invites, items, members, trips, users
 from app.core.errors import install
 from app.core.middleware import Protection
 from app.core.ratelimit import limiter
+from app.db.session import engine
 
 app = FastAPI(title="Совместные поездки", version="1.0")
 app.add_middleware(Protection)
 app.state.limiter = limiter
 install(app)
-app.include_router(items.router, prefix="/api/v1")
-app.include_router(dates.router, prefix="/api/v1")
-app.include_router(invites.router, prefix="/api/v1")
-app.include_router(trips.router, prefix="/api/v1")
-app.include_router(members.router, prefix="/api/v1")
-app.include_router(auth.router, prefix="/api/v1")
-app.include_router(users.router, prefix="/api/v1")
+for module in (auth, users, trips, members, invites, dates, items):
+    app.include_router(module.router, prefix="/api/v1")
 
 
 @app.get("/health", summary="Проверить сервис и подключение к базе")

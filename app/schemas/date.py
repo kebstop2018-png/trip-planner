@@ -1,12 +1,15 @@
 from datetime import date, datetime, UTC
 from uuid import UUID
 
-from pydantic import model_validator, field_validator
+from pydantic import ConfigDict, model_validator, field_validator
 
 from app.schemas.common import Input, Output
 
 
 class Proposal(Input):
+    model_config = ConfigDict(json_schema_extra={"examples": [
+        {"start_date": "2030-06-10", "end_date": "2030-06-12"}
+    ]})
     start_date: date
     end_date: date
 

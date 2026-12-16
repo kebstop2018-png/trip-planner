@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Literal
 from uuid import UUID
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from app.schemas.common import Input, Name, Output, Patch
 
@@ -13,6 +13,7 @@ class Create(Input):
 
 
 class Edit(Patch):
+    model_config = ConfigDict(json_schema_extra={"examples": [{"title": "Выходные на Алтае"}]})
     title: Name | None = None
     destination: Name | None = None
     description: str | None = Field(default=None, max_length=1000)

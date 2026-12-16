@@ -9,8 +9,7 @@ class Input(BaseModel):
     @classmethod
     def valid(cls, value):
         if value is None or isinstance(value, str) and (
-            "\x00" in value or value.isspace() or not value.isprintable() and
-            any(0xD800 <= ord(c) <= 0xDFFF for c in value)
+            "\x00" in value or value.isspace() or any(0xD800 <= ord(c) <= 0xDFFF for c in value)
         ):
             raise ValueError("Недопустимое значение")
         return value

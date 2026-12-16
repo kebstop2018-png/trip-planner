@@ -1,6 +1,8 @@
 """Реальные HTTP-запросы к локальному сервису."""
 import json
 import secrets
+import re
+from threading import Lock
 from datetime import UTC, datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor
 import time
@@ -8,6 +10,24 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 count = 0
+covered = set()
+lock = Lock()
+
+
+def documentation():
+    with urlopen("http://127.0.0.1:8000/docs", timeout=10) as response:
+        assert b"SwaggerUIBundle" in response.read()
+    with urlopen("http://127.0.0.1:8000/openapi.json", timeout=10) as response:
+        schema = json.load(response)
+    assert schema["components"]["securitySchemes"]["HTTPBearer"]["scheme"] == "bearer"
+    routes = set()
+    for path, methods in schema["paths"].items():
+        if path.startswith("/api/v1/"):
+            for method, info in methods.items():
+                assert info["summary"] and info["description"]
+                routes.add((method.upper(), re.sub(r"\{[^}]+\}", "{}", path[7:])))
+    assert len(routes) == 33, f"В Swagger найдено операций: {len(routes)}"
+    return routes
 
 
 def call(method, path, expected=200, token=None, **data):
@@ -36,11 +56,18 @@ def call(method, path, expected=200, token=None, **data):
             assert not raw
         if status >= 400:
             assert result["error"]["code"] and result["error"]["message"]
-        count += 1
+        with lock:
+            count += 1
+            if status < 300 and path != "/health":
+                route = re.sub(r"/[0-9a-f-]{36}(?=/|$)", "/{}", path.split("?")[0])
+                covered.add((method, route))
         return result
 
 
 def main():
+    if not __debug__:
+        raise SystemExit("Запустите проверку без параметра -O")
+    routes = documentation()
     assert call("GET", "/health") == {"status": "ok"}
 
     password = secrets.token_urlsafe()
@@ -216,7 +243,8 @@ def main():
     assert call("GET", items, 200, a)[0]["name"] == "Вода"
     call("DELETE", t, 204, a)
     call("DELETE", other, 204, a)
-    print(f"Успешно проверено запросов: {count}. Ошибок нет.")
+    assert routes == covered, f"Расхождение со Swagger: {routes ^ covered}"
+    print(f"Проверено операций API: {len(covered)}/33. Запросов с проверкой ответа: {count}. Ошибок нет.")
 
 
 if __name__ == "__main__":
