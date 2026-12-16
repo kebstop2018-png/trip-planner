@@ -1,0 +1,55 @@
+name: trip-obfuscated
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: planner
+      POSTGRES_DB: trips
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "planner", "-d", "trips"]
+      interval: 2s
+      timeout: 4s
+      retries: 30
+  api:
+    image: trip-obfuscated-api:local
+    build:
+      context: .
+      dockerfile: Dockerfile.obfuscated
+      target: runtime
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18087:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+  tests:
+    image: trip-obfuscated-tests:local
+    build:
+      context: .
+      dockerfile: Dockerfile.obfuscated
+      target: checks
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      RATE_LIMIT_ENABLED: "false"
+    command:
+      - sh
+      - -ec
+      - |
+        export SECRET_KEY=$$(python -c 'import secrets; print(secrets.token_hex(32))')
+        alembic upgrade head
+        exec python -m pytest -c tests/pytest.ini tests
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./reports/7:/srv/reports

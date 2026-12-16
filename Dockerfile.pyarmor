@@ -1,0 +1,19 @@
+FROM python:3.12-slim AS builder
+RUN pip install --no-cache-dir pyarmor==9.3.1 pyarmor.cli.core==8.2.1
+WORKDIR /src
+COPY app app
+RUN pyarmor --version && pyarmor gen -r -O /out app
+RUN python - <<'PY'
+from pathlib import Path
+src = {p.relative_to('app') for p in Path('app').rglob('*.py')}
+dst = {p.relative_to('/out/app') for p in Path('/out/app').rglob('*.py')}
+if not src or src != dst:
+    raise SystemExit('Unexpected module list')
+for name in src:
+    if b'__pyarmor__(' not in (Path('/out/app') / name).read_bytes():
+        raise SystemExit(f'Unprocessed module: {name}')
+print(f'PyArmor modules verified: {len(src)}')
+PY
+
+FROM scratch AS export
+COPY --from=builder /out/ /

@@ -7,3 +7,4 @@ __pycache__/
 /samples/
 /report/
 /.safety-project.ini
+/build/

@@ -1,0 +1,10 @@
+*
+!build/obfuscated/
+!alembic/
+!alembic.ini
+!scripts/check.py
+!requirements.txt
+!requirements-dev.txt
+!tests/
+**/__pycache__
+**/*.pyc
