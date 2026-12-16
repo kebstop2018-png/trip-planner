@@ -6,6 +6,10 @@ REST API для групповых поездок. Организатор соб
 
 **Python 3.12 · FastAPI · PostgreSQL 16 · SQLAlchemy 2 · Alembic · Docker Compose**
 
+**[Открыть код в dev](https://github.com/kebstop2018-png/trip-planner/tree/dev) · [Скачать проект ZIP](https://github.com/kebstop2018-png/trip-planner/archive/refs/heads/dev.zip) · [Перейти к проверке кода](https://github.com/kebstop2018-png/trip-planner/pulls)**
+
+В ветке `main` находится описание проекта. Для запуска и проверки используйте ветку `dev`.
+
 [Запуск](#запуск-на-windows) · [Демонстрация](#демонстрация-в-swagger) · [Права](#правила-и-права) · [Эндпоинты](#эндпоинты) · [Устройство проекта](#как-устроен-проект)
 
 ## Запуск на Windows
@@ -21,7 +25,7 @@ docker compose up --build
 
 Нужен Docker Desktop с запущенным движком Linux. Python и PostgreSQL установятся внутри контейнеров. Для первой сборки и загрузки страницы Swagger нужен интернет.
 
-1. [Скачайте проект](https://github.com/kebstop2018-png/trip-planner/archive/refs/heads/main.zip), распакуйте архив и откройте папку, в которой лежит `docker-compose.yml`. Если проект уже есть, откройте его папку.
+1. [Скачайте проект из ветки dev](https://github.com/kebstop2018-png/trip-planner/archive/refs/heads/dev.zip), распакуйте архив и откройте папку, в которой лежит `docker-compose.yml`. Если проект уже есть, откройте его папку.
 2. Нажмите на строку адреса Проводника, напишите `powershell` и нажмите Enter.
 3. Только при первом запуске создайте файл настроек. Скопируйте весь блок. Он создаст два случайных секрета и не затронет существующий файл.
 
