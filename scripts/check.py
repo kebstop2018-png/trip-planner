@@ -2,7 +2,7 @@
 import json
 import secrets
 import re
-from threading import Lock
+from threading import Barrier, Lock
 from datetime import UTC, datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor
 import time
@@ -70,6 +70,13 @@ def main():
     routes = documentation()
     assert call("GET", "/health") == {"status": "ok"}
 
+    scenarios(call)
+    assert routes == covered, f"Расхождение со Swagger: {routes ^ covered}"
+    print(f"Проверено операций API: {len(covered)}/33. Запросов с проверкой ответа: {count}. Ошибок нет.")
+
+
+def scenarios(call):
+    """Одинаковые проверки для сетевого клиента и TestClient."""
     password = secrets.token_urlsafe()
     names = [role + secrets.token_hex(5) for role in ("owner", "guest", "other")]
     profiles, pairs = [], []
@@ -222,7 +229,10 @@ def main():
         call("DELETE", take, 204, b)
     tent = items+"/"+call("POST", items, 201, b, name="Палатка", quantity=1)["id"]
 
+    start = Barrier(2, timeout=10)
+
     def race(token):
+        start.wait()
         result = call("PUT", tent+"/claim", (200, 409), token, quantity=1)
         return "error" in result
 
@@ -243,8 +253,6 @@ def main():
     assert call("GET", items, 200, a)[0]["name"] == "Вода"
     call("DELETE", t, 204, a)
     call("DELETE", other, 204, a)
-    assert routes == covered, f"Расхождение со Swagger: {routes ^ covered}"
-    print(f"Проверено операций API: {len(covered)}/33. Запросов с проверкой ответа: {count}. Ошибок нет.")
 
 
 if __name__ == "__main__":
