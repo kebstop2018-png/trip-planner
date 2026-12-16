@@ -1,6 +1,7 @@
 from sqlalchemy import delete, select
 
 from app.models.date import Option, Vote
+from app.models.item import Claim, Item
 
 from app.core.errors import Conflict, NotFound
 from app.models.trip import Member
@@ -25,6 +26,8 @@ def detach(db, trip_id, user_id):
         raise Conflict("Организатор не может покинуть поездку")
     dates = select(Option.id).where(Option.trip_id == trip_id)
     db.execute(delete(Vote).where(Vote.user_id == user_id, Vote.date_option_id.in_(dates)))
+    items = select(Item.id).where(Item.trip_id == trip_id)
+    db.execute(delete(Claim).where(Claim.user_id == user_id, Claim.item_id.in_(items)))
     db.delete(member)
 
 

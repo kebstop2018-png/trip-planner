@@ -29,7 +29,7 @@ def call(method, path, expected=200, token=None, **data):
             print("Достигнут лимит входа. Жду 61 секунду.", flush=True)
             time.sleep(61)
             continue
-        if status != expected:
+        if status != expected and not (isinstance(expected, tuple) and status in expected):
             raise SystemExit(f"Ошибка {method} {path}: ожидался {expected}, получен {status}")
         result = json.loads(raw) if raw else None
         if status == 204:
@@ -176,6 +176,46 @@ def main():
     remaining = call("GET", t+"/dates", 200, a)
     assert len(remaining) == 1 and not remaining[0]["votes"]
     join()
+
+    items = t+"/items"
+    call("POST", items, 422, a, name="Вода", quantity=0)
+    call("POST", items, 422, a, name="Вода", quantity=1001)
+    call("GET", items, 404, c)
+    water = "/items/"+call("POST", items, 201, a, name="Вода", quantity=5)["id"]
+    call("PATCH", t+water, 403, b, name="Сок")
+    call("DELETE", t+water, 403, b)
+    call("PUT", other+water+"/claim", 404, a, quantity=1)
+    take = t+water+"/claim"
+    assert call("PUT", take, 200, b, quantity=3)["remaining"] == 2
+    assert call("PUT", take, 200, b, quantity=4)["remaining"] == 1
+    call("PUT", take, 409, a, quantity=2)
+    call("PATCH", t+water, 409, a, quantity=3)
+    assert call("PATCH", t+water, 200, a, quantity=6)["remaining"] == 2
+    for _ in range(2):
+        call("DELETE", take, 204, b)
+    tent = items+"/"+call("POST", items, 201, b, name="Палатка", quantity=1)["id"]
+
+    def race(token):
+        result = call("PUT", tent+"/claim", (200, 409), token, quantity=1)
+        return "error" in result
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert sorted(pool.map(race, [a, b])) == [False, True]
+    row = call("GET", items+"?offset=1", 200, b)[0]
+    assert len(row["claims"]) == 1 and row["remaining"] == 0
+    call("PUT", take, 200, b, quantity=5)
+    call("PUT", t+d2+"/vote", 200, b)
+    call("DELETE", t+"/members/"+profiles[1]["id"], 204, a)
+    assert not call("GET", t+"/dates", 200, a)[0]["votes"]
+    rows = call("GET", items, 200, a)
+    assert len(rows) == 2 and rows[0]["remaining"] == 6
+    call("DELETE", tent, 204, a)
+    call("PATCH", t, 200, a, status="cancelled")
+    call("PUT", take, 409, a, quantity=1)
+    call("POST", t+d2+"/select", 409, a)
+    assert call("GET", items, 200, a)[0]["name"] == "Вода"
+    call("DELETE", t, 204, a)
+    call("DELETE", other, 204, a)
     print(f"Успешно проверено запросов: {count}. Ошибок нет.")
 
 
