@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
@@ -55,6 +57,8 @@ def unvote(db, user, trip_id, date_id):
 def choose(db, user, trip_id, date_id):
     trip, _ = access(db, user, trip_id, write=True, owner=True)
     row = nested(db, Option, trip_id, date_id)
+    if row.start_date < datetime.now(UTC).date():
+        raise Conflict("Дата начала уже прошла. Выберите другой вариант")
     trip.start_date, trip.end_date = row.start_date, row.end_date
     trip.status = "confirmed"
     return trip

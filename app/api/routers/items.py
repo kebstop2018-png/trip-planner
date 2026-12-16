@@ -31,7 +31,7 @@ def edit(db: DB, user: Actor, trip_id: UUID, item_id: UUID, data: Edit):
 @router.delete("/trips/{trip_id}/items/{item_id}", status_code=204,
              summary="Удалить вещь")
 def remove(db: DB, user: Actor, trip_id: UUID, item_id: UUID):
-    """Пример – укажите id ненужной вещи."""
+    """Автор или организатор удаляет вещь вместе со всеми отметками участников о ней."""
     return items.remove(db, user, trip_id, item_id)
 
 

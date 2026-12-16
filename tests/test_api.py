@@ -11,7 +11,9 @@ from sqlalchemy import select
 from app.core.security import digest
 from app.db.session import SessionLocal
 from app.main import app
+from app.models.date import Option
 from app.models.invite import Invite
+from app.models.item import Claim
 from app.models.token import RefreshToken
 from scripts.check import scenarios
 
@@ -159,3 +161,40 @@ def test_cancelled_trip_keeps_history(client):
     request(client, "POST", path + "/items", 409, token, name="Рюкзак", quantity=1)
     assert request(client, "GET", path, 200, token).json()["status"] == "cancelled"
     assert request(client, "GET", path + "/items", 200, token).json() == []
+
+
+def test_select_date_rechecks_start(client):
+    _, pair = account(client)
+    token = pair["access_token"]
+    trip = request(client, "POST", "/trips", 201, token, title="Июль", destination="Омск").json()
+    path = "/trips/" + trip["id"]
+    today = datetime.now(UTC).date()
+    option = request(client, "POST", path + "/dates", 201, token,
+                     start_date=str(today), end_date=str(today + timedelta(days=2))).json()
+    select_path = path + "/dates/" + option["id"] + "/select"
+    with SessionLocal.begin() as db:
+        db.get(Option, UUID(option["id"])).start_date = today - timedelta(days=1)
+    request(client, "POST", select_path, 409, token)
+    saved = request(client, "GET", path, 200, token).json()
+    assert saved["status"] == "planning"
+    assert saved["start_date"] is None and saved["end_date"] is None
+    with SessionLocal.begin() as db:
+        db.get(Option, UUID(option["id"])).start_date = today
+    assert request(client, "POST", select_path, 200, token).json()["start_date"] == str(today)
+
+
+def test_item_removal_clears_claims(client):
+    _, pair = account(client)
+    name, guest = account(client)
+    a, b = pair["access_token"], guest["access_token"]
+    trip = request(client, "POST", "/trips", 201, a, title="Поход", destination="Алтай").json()
+    path = "/trips/" + trip["id"]
+    invite = request(client, "POST", path + "/invites", 201, a, username=name).json()
+    request(client, "POST", "/invites/" + invite["id"] + "/accept", 200, b)
+    item = request(client, "POST", path + "/items", 201, a, name="Палатка", quantity=1).json()
+    url = path + "/items/" + item["id"]
+    assert request(client, "PUT", url + "/claim", 200, b, quantity=1).json()["remaining"] == 0
+    request(client, "DELETE", url, 204, a)
+    assert request(client, "GET", path + "/items", 200, b).json() == []
+    with SessionLocal() as db:
+        assert db.scalar(select(Claim).filter_by(item_id=UUID(item["id"]))) is None

@@ -46,5 +46,5 @@ def unvote(db: DB, user: Actor, trip_id: UUID, date_id: UUID):
 @router.post("/trips/{trip_id}/dates/{date_id}/select", status_code=200, response_model=TripOut,
              summary="Утвердить даты")
 def choose(db: DB, user: Actor, trip_id: UUID, date_id: UUID):
-    """Пример – укажите date_id выбранного варианта, поездка станет confirmed."""
+    """Начало поездки допускается с сегодняшнего дня по UTC. Если дата уже прошла, вернётся 409."""
     return dates.choose(db, user, trip_id, date_id)
