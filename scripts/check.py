@@ -147,6 +147,35 @@ def main():
     call("POST", pending+"/accept", 409, c)
     call("POST", temp+"/leave", 204, b)
     call("DELETE", temp, 204, a)
+
+    today = datetime.now(UTC).date()
+
+    def dates(start, end):
+        return dict(start_date=str(today+timedelta(days=start)), end_date=str(today+timedelta(days=end)))
+
+    for interval in [(-1, 0), (5, 4), (1, 367)]:
+        call("POST", t+"/dates", 422, a, **dates(*interval))
+    d1 = "/dates/"+call("POST", t+"/dates", 201, a, **dates(1, 4))["id"]
+    d2 = "/dates/"+call("POST", t+"/dates", 201, b, **dates(5, 5))["id"]
+    call("POST", t+"/dates", 409, b, **dates(1, 4))
+    call("GET", t+"/dates", 404, c)
+    call("PUT", other+d1+"/vote", 404, a)
+    call("DELETE", t+d1, 403, b)
+    for _ in range(2):
+        assert len(call("PUT", t+d1+"/vote", 200, b)["votes"]) == 1
+    call("PUT", t+d2+"/vote", 200, b)
+    assert all(row["votes"] for row in call("GET", t+"/dates", 200, a))
+    for _ in range(2):
+        call("DELETE", t+d1+"/vote", 204, b)
+    call("POST", t+d1+"/select", 403, b)
+    assert call("POST", t+d1+"/select", 200, a)["status"] == "confirmed"
+    call("DELETE", t+d1, 409, a)
+    assert call("POST", t+d2+"/select", 200, a)["start_date"] == dates(5, 5)["start_date"]
+    call("DELETE", t+d1, 204, a)
+    call("POST", t+"/leave", 204, b)
+    remaining = call("GET", t+"/dates", 200, a)
+    assert len(remaining) == 1 and not remaining[0]["votes"]
+    join()
     print(f"Успешно проверено запросов: {count}. Ошибок нет.")
 
 

@@ -4,6 +4,7 @@ from sqlalchemy import text
 from app.db.session import engine
 
 from app.api.routers import auth, users
+from app.api.routers import dates
 from app.api.routers import invites
 from app.api.routers import trips, members
 from app.core.errors import install
@@ -14,6 +15,7 @@ app = FastAPI(title="Совместные поездки", version="1.0")
 app.add_middleware(Protection)
 app.state.limiter = limiter
 install(app)
+app.include_router(dates.router, prefix="/api/v1")
 app.include_router(invites.router, prefix="/api/v1")
 app.include_router(trips.router, prefix="/api/v1")
 app.include_router(members.router, prefix="/api/v1")
