@@ -1,0 +1,5 @@
+.env
+.versions.json
+__pycache__/
+.venv/
+*.pyc
