@@ -1,4 +1,6 @@
-from sqlalchemy import select
+from sqlalchemy import select, update
+
+from app.models.invite import Invite
 
 from app.models.trip import Member, Trip
 from app.services.access import access, page_of
@@ -29,6 +31,9 @@ def edit(db, user, trip_id, data):
     trip, _ = access(db, user, trip_id, write=True, owner=True)
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(trip, field, value)
+    if data.status == "cancelled":
+        db.execute(update(Invite).filter_by(trip_id=trip_id, status="pending")
+                   .values(status="cancelled"))
     return trip
 
 

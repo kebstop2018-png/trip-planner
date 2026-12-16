@@ -106,6 +106,47 @@ def main():
     call("PATCH", temp, 409, a, title="Поздно")
     call("DELETE", temp, 204, a)
     call("GET", temp, 404, a)
+
+    def invite(path=t, index=1):
+        row = call("POST", path+"/invites", 201, a, username=names[index].upper())
+        assert row["status"] == "pending"
+        return "/invites/"+row["id"]
+
+    def join(path=t):
+        assert call("POST", invite(path)+"/accept", 200, b)["status"] == "accepted"
+
+    call("POST", t+"/invites", 409, a, username=names[0])
+    call("POST", t+"/invites", 404, a, username="missing"+secrets.token_hex(5))
+    i = invite()
+    call("POST", t+"/invites", 409, a, username=names[1])
+    assert call("GET", "/invites", 200, b)[0]["id"] == i.split("/")[-1]
+    call("POST", i+"/accept", 404, c)
+    call("DELETE", other+i, 404, a)
+    call("DELETE", t+i, 204, a)
+    call("DELETE", t+i, 409, a)
+    call("POST", i+"/accept", 409, b)
+    assert call("POST", invite()+"/decline", 200, b)["status"] == "declined"
+    join()
+    call("POST", t+"/invites", 409, a, username=names[1])
+    call("GET", t+"/invites", 403, b)
+    call("PATCH", t, 403, b, title="Новое")
+    call("DELETE", t, 403, b)
+    call("POST", t+"/invites", 403, b, username=names[2])
+    call("DELETE", t+"/members/"+profiles[1]["id"], 204, a)
+    call("GET", t, 404, b)
+    join()
+    call("POST", t+"/leave", 204, b)
+    call("GET", t, 404, b)
+    join()
+    assert len(call("GET", t+"/members", 200, b)) == 2
+    temp = trip()
+    join(temp)
+    pending = invite(temp, 2)
+    call("PATCH", temp, 200, a, status="cancelled")
+    assert call("GET", temp+"/invites", 200, a)[0]["status"] == "cancelled"
+    call("POST", pending+"/accept", 409, c)
+    call("POST", temp+"/leave", 204, b)
+    call("DELETE", temp, 204, a)
     print(f"Успешно проверено запросов: {count}. Ошибок нет.")
 
 
