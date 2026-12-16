@@ -1,5 +1,8 @@
 """Реальные HTTP-запросы к локальному сервису."""
 import json
+import secrets
+from datetime import UTC, datetime, timedelta
+from concurrent.futures import ThreadPoolExecutor
 import time
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -39,6 +42,42 @@ def call(method, path, expected=200, token=None, **data):
 
 def main():
     assert call("GET", "/health") == {"status": "ok"}
+
+    password = secrets.token_urlsafe()
+    names = [role + secrets.token_hex(5) for role in ("owner", "guest", "other")]
+    profiles, pairs = [], []
+    for name in names:
+        profile = call("POST", "/auth/register", 201, username=name.upper(),
+                       email=name + "@EXAMPLE.ORG", display_name="Турист", password=password)
+        assert profile["username"] == name and "password_hash" not in profile
+        profiles.append(profile)
+        pairs.append(call("POST", "/auth/login", username=name, password=password))
+    a, b, c = [p["access_token"] for p in pairs]
+    call("GET", "/users/me", 401)
+    call("GET", "/users/me", 401, "bad")
+    call("POST", "/auth/register", 409, username=names[0], email="x@example.org",
+         display_name="Турист", password=password)
+    bad = call("POST", "/auth/login", 401, username=names[0], password=password+"x")
+    assert bad == call("POST", "/auth/login", 401, username="absent"+secrets.token_hex(5), password=password)
+    call("PATCH", "/users/me", 422, a, role="owner")
+    call("PATCH", "/users/me", 422, a, display_name="  ")
+    call("PATCH", "/users/me", 413, a, display_name="x"*65537)
+    call("PATCH", "/users/me", 409, a, email=profiles[1]["email"])
+    assert call("PATCH", "/users/me", 200, a, display_name="Аня")["display_name"] == "Аня"
+    old = pairs[2]["refresh_token"]
+    new = call("POST", "/auth/refresh", refresh_token=old)
+    call("POST", "/auth/refresh", 401, refresh_token=old)
+    call("POST", "/auth/refresh", 401, refresh_token=new["refresh_token"])
+    call("POST", "/auth/logout", 401, a, refresh_token=pairs[1]["refresh_token"])
+    call("POST", "/auth/logout", 204, b, refresh_token=pairs[1]["refresh_token"])
+    call("POST", "/auth/refresh", 401, refresh_token=pairs[1]["refresh_token"])
+    assert call("GET", "/users/me", 200, b)["id"] == profiles[1]["id"]
+    changed = secrets.token_urlsafe()
+    call("PUT", "/users/me/password", 401, a, current_password=changed, new_password=password)
+    call("PUT", "/users/me/password", 204, a, current_password=password, new_password=changed)
+    call("GET", "/users/me", 401, a)
+    call("POST", "/auth/refresh", 401, refresh_token=pairs[0]["refresh_token"])
+    a = call("POST", "/auth/login", username=names[0], password=changed)["access_token"]
     print(f"Успешно проверено запросов: {count}. Ошибок нет.")
 
 
