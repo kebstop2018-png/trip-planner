@@ -1,7 +1,0 @@
-*
-!app/
-!alembic/
-!alembic.ini
-!requirements.txt
-!scripts/
-**/__pycache__
