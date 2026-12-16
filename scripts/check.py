@@ -78,6 +78,34 @@ def main():
     call("GET", "/users/me", 401, a)
     call("POST", "/auth/refresh", 401, refresh_token=pairs[0]["refresh_token"])
     a = call("POST", "/auth/login", username=names[0], password=changed)["access_token"]
+
+    def trip():
+        result = call("POST", "/trips", 201, a, title="Лето", destination="Алтай")
+        assert result["status"] == "planning"
+        return "/trips/" + result["id"]
+
+    t = trip()
+    other = trip()
+    assert len(call("GET", "/trips?limit=1&offset=1", 200, a)) == 1
+    assert not call("GET", "/trips", 200, c)
+    call("GET", "/trips?limit=101", 422, a)
+    call("POST", "/trips", 422, a, title="\x00", destination="Омск")
+    call("GET", t, 404, c)
+    call("GET", t, 200, a)
+    assert call("GET", t+"/members", 200, a)[0]["role"] == "owner"
+    call("GET", t+"/members", 404, b)
+    call("POST", t+"/leave", 409, a)
+    call("DELETE", t+"/members/"+profiles[0]["id"], 409, a)
+    call("DELETE", t+"/members/"+profiles[1]["id"], 404, a)
+    call("PATCH", t, 422, a, status="confirmed")
+    call("PATCH", t, 404, c, title="Новое")
+    assert call("PATCH", t, 200, a, title="Поход")["title"] == "Поход"
+    temp = trip()
+    call("DELETE", temp, 404, c)
+    call("PATCH", temp, 200, a, status="cancelled")
+    call("PATCH", temp, 409, a, title="Поздно")
+    call("DELETE", temp, 204, a)
+    call("GET", temp, 404, a)
     print(f"Успешно проверено запросов: {count}. Ошибок нет.")
 
 
