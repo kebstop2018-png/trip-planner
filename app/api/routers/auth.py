@@ -12,7 +12,7 @@ router = APIRouter(tags=["Вход"])
              summary="Зарегистрироваться")
 @limiter.limit("10/minute")
 def register(request: Request, db: DB, data: Register):
-    """Пример — создайте anna_01 с почтой anna@example.org и паролем от 8 символов."""
+    """Пример – создайте anna_01 с почтой anna@example.org и паролем от 8 символов."""
     return auth.register(db, data)
 
 
@@ -20,19 +20,19 @@ def register(request: Request, db: DB, data: Register):
              summary="Войти")
 @limiter.limit("10/minute")
 def login(request: Request, db: DB, data: Login):
-    """Пример — укажите anna_01 и свой пароль, затем скопируйте access_token в Authorize."""
+    """Пример – укажите anna_01 и свой пароль, затем скопируйте access_token в Authorize."""
     return auth.login(db, data)
 
 
 @router.post("/auth/refresh", status_code=200, response_model=Pair,
              summary="Обновить пару токенов")
 def refresh(db: DB, data: Refresh):
-    """Пример — передайте последний refresh_token из ответа на вход."""
+    """Пример – передайте последний refresh_token из ответа на вход."""
     return auth.refresh(db, data)
 
 
 @router.post("/auth/logout", status_code=204,
              summary="Выйти")
 def logout(db: DB, user: Actor, data: Refresh):
-    """Пример — передайте refresh_token текущего сеанса."""
+    """Пример – передайте refresh_token текущего сеанса."""
     return auth.logout(db, user, data)

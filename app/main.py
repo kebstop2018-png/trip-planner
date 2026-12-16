@@ -17,7 +17,7 @@ for module in (auth, users, trips, members, invites, dates, items):
 
 @app.get("/health", summary="Проверить сервис и подключение к базе")
 def health():
-    """Пример ответа при доступной базе — {"status": "ok"}."""
+    """Пример ответа при доступной базе – {"status": "ok"}."""
     with engine.connect() as connection:
         connection.execute(text("SELECT 1"))
     return {"status": "ok"}
